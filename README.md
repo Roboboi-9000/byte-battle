@@ -1,0 +1,1 @@
+This code is basically a website used for helping people study and get in better colleges by preparing us for the main exams like NEET, Jee, NDA,Clat,Cuet,Olympiads,etc.

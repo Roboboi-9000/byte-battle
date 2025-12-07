@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Study Bro - Sign Up</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600&display=swap" rel="stylesheet" />
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      background-color: #0e0f0f;
+      color: #e0ffe0;
+      overflow-x: hidden;
+      position: relative;
+      min-height: 100vh;
+    }
+
+    .mascot {
+      display: block;
+      margin: 30px auto 10px;
+      width: 150px;
+      filter: drop-shadow(0 0 15px #00ff88);
+      animation: glowIn 2s ease forwards;
+    }
+
+    @keyframes glowIn {
+      0% { filter: drop-shadow(0 0 0px #00ff88); opacity: 0; }
+      100% { filter: drop-shadow(0 0 15px #00ff88); opacity: 1; }
+    }
+
+    .container {
+      background-color: #1f2f1f;
+      padding: 40px;
+      margin: 20px auto;
+      max-width: 500px;
+      border-radius: 12px;
+      box-shadow: 0 0 15px rgba(0, 255, 136, 0.3);
+      position: relative;
+      z-index: 2;
+    }
+
+    h1 {
+      text-align: center;
+      color: #00ff88;
+      margin-bottom: 20px;
+    }
+
+    label {
+      display: block;
+      margin: 15px 0 5px;
+      color: #ccffcc;
+    }
+
+    input[type="text"],
+    input[type="password"] {
+      width: 100%;
+      padding: 10px;
+      border-radius: 6px;
+      border: none;
+      margin-bottom: 15px;
+      background-color: #2a3a2a;
+      color: #fff;
+    }
+
+    input:focus {
+      outline: 2px solid #00ff88;
+    }
+
+    .registerbtn {
+      background-color: #00ff88;
+      color: #0e0f0f;
+      padding: 14px 24px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: bold;
+      width: 100%;
+      transition: 0.3s;
+    }
+
+    .registerbtn:hover {
+      background-color: #00e67a;
+      box-shadow: 0 0 12px #00ff88, 0 0 25px #00ff88;
+    }
+
+    .container.signin {
+      text-align: center;
+      margin-top: 20px;
+    }
+
+    .container.signin a {
+      color: #66ffcc;
+      text-decoration: none;
+    }
+
+    .container.signin a:hover {
+      text-decoration: underline;
+    }
+
+    .bubble {
+      position: absolute;
+      background-color: #1f2f1f;
+      color: #ccffcc;
+      padding: 10px 18px;
+      border-radius: 20px;
+      box-shadow: 0 0 10px #00ff88;
+      opacity: 0.85;
+      font-size: 1.1rem;
+      white-space: nowrap;
+      z-index: 0;
+      animation: floatBubble 20s linear infinite;
+      transition: box-shadow 0.3s, transform 0.3s;
+    }
+
+    .bubble:hover {
+      animation-play-state: paused;
+      box-shadow: 0 0 15px #00ff88, 0 0 25px #00ff88;
+      transform: scale(1.05);
+      z-index: 1;
+    }
+
+    @keyframes floatBubble {
+      0% {
+        transform: translateY(100vh) translateX(0);
+        opacity: 0;
+      }
+      10% {
+        opacity: 1;
+      }
+      100% {
+        transform: translateY(-150vh) translateX(20px);
+        opacity: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Mascot Image -->
+  <img src="mascot.png" alt="Study Bro Mascot" class="mascot" />
+
+  <!-- Signup Form -->
+  <form id="myForm">
+    <div class="container">
+      <h1>Register</h1>
+      <p>Please fill in this form to create an account.</p>
+      <hr>
+
+      <label for="name"><b>Name</b></label>
+      <input type="text" placeholder="Enter Full Name" name="name" id="name" required>
+
+      <label for="email"><b>Email</b></label>
+      <input type="text" placeholder="Enter Email" name="email" id="email" required>
+
+      <label for="password"><b>Password</b></label>
+      <input type="password" placeholder="Enter Password" name="password" id="password" required>
+
+      <label for="Cpassword"><b>Repeat Password</b></label>
+      <input type="password" placeholder="Repeat Password" name="Cpassword" id="Cpassword" required>
+      <hr>
+
+      <p>By creating an account you agree to our <a href="#">Terms & Privacy</a>.</p>
+      <button type="submit" class="registerbtn">Register</button>
+    </div>
+
+    <div class="container signin">
+      <p>Already have an account? <a href="#">Sign in</a>.</p>
+    </div>
+  </form>
+
+  <!-- Floating Chat Bubbles -->
+  <script>
+    const bubbles = [
+      "E = mc²", "F = ma", "sin²θ + cos²θ = 1", "ΔG = ΔH - TΔS", "PV = nRT",
+      "v = u + at", "Speed = Distance / Time", "Ohm's Law: V = IR",
+      "Area of circle: πr²", "KE = ½mv²", "pH = -log[H⁺]", "f = λv"
+    ];
+
+    function createBubble() {
+      const bubble = document.createElement("div");
+      bubble.className = "bubble";
+      bubble.textContent = bubbles[Math.floor(Math.random() * bubbles.length)];
+
+      bubble.style.left = Math.random() * (window.innerWidth - 200) + "px";
+      bubble.style.animationDuration = (Math.random() * 10 + 10) + "s";
+      bubble.style.fontSize = (Math.random() * 0.5 + 1.2) + "rem";
+
+      document.body.appendChild(bubble);
+
+      setTimeout(() => {
+        bubble.remove();
+      }, 22000);
+    }
+
+    setInterval(createBubble, 1000);
+  </script>
+
+  <!-- Supabase Script -->
+  <script type="module">
+    import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js/+esm';
+
+    const supabase = createClient(
+      'https://ahozjzalbltmelosiolj.supabase.co',
+      'eyJh...YOUR_PUBLIC_ANON_KEY...5c24'
+    );
+
+    document.getElementById('myForm').addEventListener('submit', async (event) => {
+      event.preventDefault();
+
+      const name = document.getElementById('name').value;
+      const email = document.getElementById('email').value;
+      const password = document.getElementById('password').value;
+      const confirmPassword = document.getElementById('Cpassword').value;
+
+      if (password !== confirmPassword) {
+        alert("Passwords do not match.");
+        return;
+      }
+
+      try {
+        const { data, error } = await supabase
+          .from('Names')
+          .insert([{ name, email, password }]);
+
+        if (error) {
+          console.error("Error inserting data:", error);
+        } else {
+          console.log("Registration successful:", data);
+          window.location.href = "index.html";
+        }
+      } catch (err) {
+        console.error("Unexpected error:", err);
+      }
+    });
+  </script>
+
+</body>
+</html>

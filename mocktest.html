@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Study Bro - Mock Test</title>
+  <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Poppins', sans-serif;
+      background-color: #0d0d0d;
+      color: #fff;
+      display: flex;
+      height: 100vh;
+    }
+    .sidebar {
+      width: 60px;
+      background-color: #111;
+      padding: 10px;
+      box-shadow: inset -1px 0 0 #333;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      overflow-y: auto;
+    }
+    .sidebar button {
+      margin: 6px 0;
+      background-color: #222;
+      border: 2px solid #444;
+      border-radius: 50%;
+      width: 36px;
+      height: 36px;
+      color: #fff;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .sidebar button.active {
+      background-color: #00ff88;
+      color: #000;
+    }
+    .main {
+      flex: 1;
+      padding: 20px;
+      background: linear-gradient(to bottom, #1a1a1a, #0f0f0f);
+      overflow-y: auto;
+    }
+    .question-card {
+      background-color: #1a2a1a;
+      padding: 25px;
+      border-radius: 10px;
+      box-shadow: 0 0 15px rgba(0, 255, 136, 0.3);
+      margin-bottom: 20px;
+    }
+    .question {
+      font-size: 20px;
+      font-weight: 600;
+      margin-bottom: 20px;
+    }
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .option {
+      padding: 12px 20px;
+      background-color: #0e0e0e;
+      border: 2px solid #00ff88;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.3s;
+      position: relative;
+      font-weight: 500;
+    }
+    .option:hover {
+      box-shadow: 0 0 10px #00ff88;
+    }
+    .option.correct {
+      background-color: #144d2a;
+      border-color: #00ff88;
+      box-shadow: 0 0 10px #00ff88;
+    }
+    .option.incorrect {
+      background-color: #4d1414;
+      border-color: #ff4444;
+      box-shadow: 0 0 10px #ff4444;
+    }
+    .labels {
+      font-weight: bold;
+      margin-right: 10px;
+    }
+    .footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 25px;
+    }
+    .timer {
+      font-size: 16px;
+      color: #00ff88;
+    }
+    .btn {
+      background-color: #00ff88;
+      color: #000;
+      padding: 10px 20px;
+      border: none;
+      border-radius: 6px;
+      font-size: 16px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .btn:hover {
+      background-color: #00dd77;
+    }
+    #resultPage {
+      display: none;
+    }
+    .result-summary {
+      font-size: 22px;
+      font-weight: 700;
+      color: #00ff88;
+      margin-bottom: 20px;
+    }
+    .answer-review div {
+      margin-bottom: 20px;
+      background-color: #111;
+      padding: 15px;
+      border-radius: 10px;
+      border-left: 4px solid #00ff88;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="sidebar" id="sidebar"></div>
+
+  <div class="main">
+    <div id="quizPage">
+      <div class="question-card" id="questionCard">
+        <div class="question" id="questionText">Loading...</div>
+        <div class="options" id="optionsContainer"></div>
+        <div class="footer">
+          <div class="timer" id="timer">Time: 00:00</div>
+          <button class="btn" id="nextBtn">Next</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="resultPage">
+      <div class="question-card">
+        <div class="result-summary" id="summaryText">You scored 0 out of 0</div>
+        <div class="answer-review" id="reviewContainer"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const questions = [
+      {
+        question: "What is the derivative of \\(x^2\\)?",
+        options: ["\\(x\\)", "\\(2x\\)", "\\(x^3\\)", "\\(3x^2\\)"],
+        correct: 1
+      },
+      {
+        question: "Which of the following is a prime number?",
+        options: ["9", "15", "17", "21"],
+        correct: 2
+      },
+      {
+        question: "What is the value of \\(\\int_0^1 x\\,dx\\)?",
+        options: ["0.5", "1", "0", "2"],
+        correct: 0
+      }
+    ];
+
+    let currentQuestion = 0;
+    let score = 0;
+    let timer = 0;
+    let timerInterval;
+    const userAnswers = [];
+
+    const questionText = document.getElementById("questionText");
+    const optionsContainer = document.getElementById("optionsContainer");
+    const nextBtn = document.getElementById("nextBtn");
+    const timerDisplay = document.getElementById("timer");
+    const sidebar = document.getElementById("sidebar");
+    const quizPage = document.getElementById("quizPage");
+    const resultPage = document.getElementById("resultPage");
+    const summaryText = document.getElementById("summaryText");
+    const reviewContainer = document.getElementById("reviewContainer");
+
+    function startTimer() {
+      timerInterval = setInterval(() => {
+        timer++;
+        const minutes = Math.floor(timer / 60).toString().padStart(2, '0');
+        const seconds = (timer % 60).toString().padStart(2, '0');
+        timerDisplay.textContent = `Time: ${minutes}:${seconds}`;
+      }, 1000);
+    }
+
+    function renderSidebar() {
+      questions.forEach((_, i) => {
+        const btn = document.createElement("button");
+        btn.textContent = i + 1;
+        btn.onclick = () => showQuestion(i);
+        sidebar.appendChild(btn);
+      });
+    }
+
+    function renderQuestion(index) {
+      const q = questions[index];
+      questionText.innerHTML = `Q${index + 1}. ${q.question}`;
+      optionsContainer.innerHTML = "";
+
+      q.options.forEach((opt, i) => {
+        const div = document.createElement("div");
+        div.className = "option";
+        div.innerHTML = `<span class="labels">${String.fromCharCode(65 + i)}.</span> ${opt}`;
+        div.onclick = () => handleOptionClick(div, i);
+        optionsContainer.appendChild(div);
+      });
+
+      updateSidebarHighlight();
+      MathJax.typeset();
+    }
+
+    function updateSidebarHighlight() {
+      [...sidebar.children].forEach((btn, i) => {
+        btn.classList.toggle("active", i === currentQuestion);
+      });
+    }
+
+    function handleOptionClick(div, selectedIndex) {
+      const q = questions[currentQuestion];
+      const allOptions = [...optionsContainer.children];
+      allOptions.forEach(el => el.onclick = null); // disable further clicks
+
+      const correctIndex = q.correct;
+
+      if (selectedIndex === correctIndex) {
+        div.classList.add("correct");
+        score++;
+      } else {
+        div.classList.add("incorrect");
+        allOptions[correctIndex].classList.add("correct");
+      }
+
+      userAnswers[currentQuestion] = selectedIndex;
+    }
+
+    nextBtn.onclick = () => {
+      if (currentQuestion < questions.length - 1) {
+        currentQuestion++;
+        renderQuestion(currentQuestion);
+      } else {
+        clearInterval(timerInterval);
+        showResult();
+      }
+    };
+
+    function showQuestion(index) {
+      currentQuestion = index;
+      renderQuestion(index);
+    }
+
+    function showResult() {
+      quizPage.style.display = "none";
+      resultPage.style.display = "block";
+      summaryText.textContent = `You scored ${score} out of ${questions.length}`;
+      reviewContainer.innerHTML = "";
+
+      questions.forEach((q, i) => {
+        const selected = userAnswers[i];
+        const correct = q.correct;
+        const div = document.createElement("div");
+        div.innerHTML = `
+          <strong>Q${i + 1}:</strong> ${q.question}<br>
+          <span style="color:${selected === correct ? '#00ff88' : '#ff4444'}">
+            Your Answer: ${selected !== undefined ? String.fromCharCode(65 + selected) + ". " + q.options[selected] : 'Not Answered'}
+          </span><br>
+          <span style="color:#00ff88">
+            Correct Answer: ${String.fromCharCode(65 + correct)}. ${q.options[correct]}
+          </span>
+        `;
+        reviewContainer.appendChild(div);
+      });
+
+      MathJax.typeset();
+    }
+
+    renderSidebar();
+    renderQuestion(currentQuestion);
+    startTimer();
+  </script>
+</body>
+</html>
